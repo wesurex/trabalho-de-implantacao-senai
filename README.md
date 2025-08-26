@@ -356,7 +356,4 @@ urlpatterns = [
 Este projeto está licenciado sob a [MIT License](LICENSE).
 '@ | Set-Content -Path README.md -Encoding UTF8
 
-```
 
-Pronto! Isso cria o arquivo **README.md** completo e formatado 100% em Markdown, sem nada cortar. Se quiser, faço também o `.gitignore` e a `LICENSE`.
-```
