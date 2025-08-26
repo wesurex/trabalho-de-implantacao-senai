@@ -58,3 +58,30 @@ class ItemPedido(models.Model):
         verbose_name_plural = "Itens do Pedido"
         ordering = ['-pedido__data_pedido']
         
+class Banner(models.Model):
+    titulo = models.CharField(max_length=100, verbose_name="Título do Banner")
+    imagem = models.ImageField(upload_to='banners/', verbose_name="Imagem do Banner")
+    link = models.URLField(verbose_name="Link do Banner", blank=True, null=True)
+    ativo = models.BooleanField(default=True, verbose_name="Ativo")
+
+    def __str__(self):
+        return self.titulo
+    
+    class Meta:
+        verbose_name = "Banner"
+        verbose_name_plural = "Banners"
+        ordering = ['-id']
+        
+class Parceiros(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Nome do Parceiro")
+    logo = models.ImageField(upload_to='parceiros/', verbose_name="Logo do Parceiro")
+    site = models.URLField(verbose_name="Site do Parceiro", blank=True, null=True)
+    ativo = models.BooleanField(default=True, verbose_name="Ativo")
+
+    def __str__(self):
+        return self.nome
+    
+    class Meta:
+        verbose_name = "Parceiro"
+        verbose_name_plural = "Parceiros"
+        ordering = ['nome']

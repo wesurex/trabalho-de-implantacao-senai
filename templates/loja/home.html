@@ -1,40 +1,251 @@
-{% extends 'loja/base.html' %}
+{% extends 'loja/base.html' %} {% block content %}
 
-{% block content %}
-<h1 style="margin-bottom: 1.5rem; color: #FFD700;">Coleção Funk Pop</h1>
+<style>
+  .full-bleed {
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    width: 100vw;
+  }
+  .banner-img {
+    width: 100vw;
+    height: clamp(260px, 45vh, 520px); /* responsivo */
+    object-fit: cover;
+    display: block;
+  }
 
-<div style="margin-bottom: 1rem;">
-    <strong style="color: #FFD700;">Categorias:</strong>
-    {% for categoria in categorias %}
-        <a href="{% url 'produtos_por_categoria' categoria.id %}" style="background-color: #FFD700; color: #000; text-decoration: none; padding: 6px 12px; border-radius: 12px; font-weight: 500; margin-right: 6px; display: inline-block;">
-            {{ categoria.nome }}
-        </a>
-    {% endfor %}
-</div>
+  /* === Faixa de parceiros (marquee infinito) === */
+  .partners-strip {
+    background: #ffd700;
+    overflow: hidden;
+    padding: 14px 0;
+  }
+  .partners-track {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    /* Duplicamos o conteúdo e animamos a translação p/ loop infinito */
+    animation: partners-scroll 28s linear infinite;
+    will-change: transform;
+  }
+  @keyframes partners-scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    } /* metade, pois duplicamos a lista */
+  }
+  .partner-cell {
+    flex: 0 0 auto;
+    width: 160px; /* largura fixa p/ padronizar o espaço */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .partner-logo {
+    height: 56px; /* padroniza a altura */
+    width: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    padding: 6px;
+    max-width: 150px;
+  }
 
-<div class="row">
-    {% for produto in produtos %}
-        {% if produto.id %}
-        <div class="col-md-4">
-            <div style="background-color: #1a1a1a; border: 1px solid #333; border-radius: 8px; margin-bottom: 1.5rem; box-shadow: 0 0 10px rgba(0,0,0,0.4); overflow: hidden;">
-                {% if produto.foto %}
-                    <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" style="width: 100%; height: 300px; object-fit: cover;">
-                {% else %}
-                    <img src="https://via.placeholder.com/300x300.png?text=Sem+Imagem" style="width: 100%;">
-                {% endif %}
-                <div style="padding: 1rem;">
-                    <h5 style="color: #fff; font-weight: bold;">{{ produto.nome }}</h5>
-                    <p style="color: #ccc;">{{ produto.descricao|truncatechars:100 }}</p>
-                    <p style="color: #28a745; font-weight: bold;">R$ {{ produto.preco }}</p>
-                    <a href="{% url 'produto_detalhe' produto.id %}" style="display: block; text-align: center; padding: 8px 0; background-color: transparent; color: #FFD700; border: 1px solid #FFD700; border-radius: 4px; text-decoration: none; font-weight: 500;">
-                        🔍 Detalhes
-                    </a>
-                </div>
-            </div>
-        </div>
+  /* === Cards escuros das novidades === */
+  .card-dark {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+  .card-dark img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    display: block;
+  }
+  .btn-gold {
+    display: block;
+    text-align: center;
+    padding: 10px 0;
+    background: #ffd700;
+    color: #000;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .btn-outline-gold {
+    display: block;
+    text-align: center;
+    padding: 8px 0;
+    background: transparent;
+    color: #ffd700;
+    border: 1px solid #ffd700;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+  }
+</style>
+
+<!-- ======================= BANNER (100% largura / fade / sem controles) ======================= -->
+{% if banners %}
+<div class="full-bleed">
+  {% if banners|length > 1 %}
+  <div id="bannerCarousel"
+       class="carousel slide carousel-fade"
+       data-bs-ride="carousel"
+       data-bs-interval="4500"
+       data-bs-pause="false"
+       data-bs-touch="false"
+       data-bs-wrap="true">
+    <div class="carousel-inner">
+      {% for b in banners %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        {% if b.link %}
+          <a href="{{ b.link }}" target="_blank" rel="noopener">
+            <img src="{{ b.imagem.url }}" alt="{{ b.titulo }}" class="banner-img">
+          </a>
+        {% else %}
+          <img src="{{ b.imagem.url }}" alt="{{ b.titulo }}" class="banner-img">
         {% endif %}
-    {% empty %}
-        <p style="color: #fff;">Sem produtos cadastrados.</p>
-    {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <!-- sem setas/indicadores -->
+  </div>
+  {% else %}
+    {% with b=banners.0 %}
+      {% if b.link %}
+        <a href="{{ b.link }}" target="_blank" rel="noopener">
+          <img src="{{ b.imagem.url }}" alt="{{ b.titulo }}" class="banner-img">
+        </a>
+      {% else %}
+        <img src="{{ b.imagem.url }}" alt="{{ b.titulo }}" class="banner-img">
+      {% endif %}
+    {% endwith %}
+  {% endif %}
 </div>
+{% endif %}
+
+
+
+
+<!-- ======================= PARCEIROS (faixa amarela, logos padronizadas, infinito) ======================= -->
+{% if parceiros %}
+<div class="full-bleed partners-strip">
+  <div class="container">
+    <div class="partners-track">
+      <!-- Lista 1 -->
+      {% for p in parceiros %}
+      <div class="partner-cell">
+        {% if p.site %}
+        <a href="{{ p.site }}" target="_blank" rel="noopener noreferrer">
+          <img src="{{ p.logo.url }}" alt="{{ p.nome }}" class="partner-logo" />
+        </a>
+        {% else %}
+        <img src="{{ p.logo.url }}" alt="{{ p.nome }}" class="partner-logo" />
+        {% endif %}
+      </div>
+      {% endfor %}
+      <!-- Lista 2 (duplicada p/ permitir loop contínuo) -->
+      {% for p in parceiros %}
+      <div class="partner-cell">
+        {% if p.site %}
+        <a href="{{ p.site }}" target="_blank" rel="noopener noreferrer">
+          <img src="{{ p.logo.url }}" alt="{{ p.nome }}" class="partner-logo" />
+        </a>
+        {% else %}
+        <img src="{{ p.logo.url }}" alt="{{ p.nome }}" class="partner-logo" />
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================= NOVIDADES (últimos 12 produtos, 4 por linha) ======================= -->
+<div class="mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 style="margin: 0">Novidades</h2>
+    {% comment %}
+    <a
+      href="{% url 'lancamentos' %}"
+      class="btn-outline-gold"
+      style="width: auto; padding: 8px 16px"
+      >Ver mais</a
+    >
+    {% endcomment %}
+  </div>
+
+  <div class="row">
+    {% for produto in novidades %}
+    <div class="col-12 col-sm-6 col-md-3">
+      <div class="card-dark mb-4">
+        {% if produto.foto %}
+        <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" />
+        {% else %}
+        <img
+          src="https://via.placeholder.com/400x260.png?text=Sem+Imagem"
+          alt="{{ produto.nome }}"
+        />
+        {% endif %}
+        <div style="padding: 1rem">
+          <h5 style="color: #fff; font-weight: 700; margin-bottom: 0.5rem">
+            {{ produto.nome }}
+          </h5>
+          <p style="color: #28a745; font-weight: 700; margin: 0 0 0.5rem">
+            R$ {{ produto.preco }}
+          </p>
+
+          {% if produto.url %}
+          <a
+            href="{{ produto.url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-gold"
+            style="margin-bottom: 8px"
+            >Ver Produto</a
+          >
+          {% else %}
+          <span
+            class="btn-gold"
+            style="opacity: 0.6; pointer-events: none; margin-bottom: 8px"
+            >Sem link</span
+          >
+          {% endif %}
+
+          <a
+            href="{% url 'produto_detalhe' produto.id %}"
+            class="btn-outline-gold"
+            >Detalhes</a
+          >
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p style="color: #fff">Sem produtos cadastrados.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  // reforça a inicialização (caso os data-* não disparem por algum motivo)
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('bannerCarousel');
+    if (el && window.bootstrap) {
+      new bootstrap.Carousel(el, {
+        interval: 4500,
+        ride: 'carousel',
+        pause: false,
+        touch: false,
+        wrap: true
+      });
+    }
+  });
+</script>
 {% endblock %}

@@ -1,10 +1,17 @@
 from django.shortcuts import render, get_object_or_404
-from .models import Produto, Categoria
+from .models import Produto, Categoria, Banner, Parceiros
 
 def home(request):
-    produtos = Produto.objects.all()
+    banners = Banner.objects.filter(ativo=True).order_by('-id')
+    parceiros = Parceiros.objects.filter(ativo=True).order_by('nome')
+    novidades = Produto.objects.order_by('-id')[:12]
     categorias = Categoria.objects.all()
-    return render(request, 'loja/home.html', {'produtos': produtos, 'categorias': categorias})
+    return render(request, 'loja/home.html', {
+        'banners': banners,
+        'parceiros': parceiros,
+        'novidades': novidades,
+        'categorias': categorias,
+    })
 
 def produto_detalhe(request, id):
     produto = get_object_or_404(Produto, id=id)
