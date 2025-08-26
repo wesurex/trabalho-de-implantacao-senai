@@ -1,31 +1,49 @@
-Posso sim — gero o **conteúdo completo do `README.md`** aqui. Como não consigo anexar arquivos diretamente, cole e rode **um** dos comandos abaixo para criar o arquivo com o conteúdo certinho (sem nada “cortado”).
+
+# Found Funko — Catálogo de Ofertas/Produtos
+
+**Found Funko** é um catálogo de produtos Funko Pop com curadoria.  
+A ideia é simples: concentrar os itens em um só lugar e, ao clicar em **Ver Produto**, direcionar o usuário para a **URL vinculada ao item** (loja/parceiro), sempre em uma nova aba. O projeto **não** processa vendas; funciona como **indicador/curador**.
+
+> Criadores: **Andressa K. Barros, Leonardo Giovanella, Rafael Simon e Wesley Reinert**
 
 ---
 
-### 💻 Bash (Linux/macOS/Git Bash)
+## ✨ Principais recursos
 
-```bash
-cat > README.md << 'EOF'
-# Loja Funk Pop – Django E-commerce
-
-Projeto de e-commerce simples para exibir produtos Funko Pop utilizando Django, com tema escuro, listagem por categorias e link externo para compra.
-
----
-
-## Tecnologias utilizadas
-
-- Python 3.10+
-- Django 5.2.5
-- Pillow 11.3.0
-- SQLite (banco padrão do Django)
-- Bootstrap 5 (via CDN)
-- HTML com CSS inline (sem depender de arquivo CSS externo)
+- **Home destacada**
+  - **Banner full width** (100% da tela), **transição com fade**, autoplay, **sem setas/indicadores**.
+  - **Faixa de parceiros** com **background #FFD700**, logos em **tamanho padronizado**, rolando em **carrossel infinito**.
+  - **Novidades**: últimos **12** produtos (grid **4 por linha** em telas médias+), com **botão “Ver Produto”** (abre a URL do item em nova aba) e **Detalhes**.
+- **Tema dark** (preto, textos brancos, destaques em amarelo ouro).
+- **Admin do Django** com thumbs de imagens para Banners/Produtos/Parceiros.
+- **Modelagem simples** e extensível (Categoria, Produto, Banner, Parceiros).
 
 ---
 
-## Dependências
+## 🧱 Modelos (resumo)
 
-Arquivo `requirements.txt`:
+- **Categoria**
+  - `nome`, `descricao`
+- **Produto**
+  - `nome`, `categoria (FK)`, `foto (ImageField)`, `descricao`, `preco`, `url`  
+  - O botão **Ver Produto** abre `produto.url` em nova aba (sem exibir nome da loja).
+- **Banner**
+  - `titulo`, `imagem (ImageField)`, `link (opcional)`, `ativo (bool)`
+- **Parceiros**
+  - `nome`, `logo (ImageField)`, `site (opcional)`, `ativo (bool)`
+
+> Observação: o projeto contém modelos de e-commerce (Cliente/Pedido/ItemPedido) que **não são necessários** para o catálogo, mas podem ser aproveitados futuramente.
+
+---
+
+## 🧰 Stack & Dependências
+
+- **Python** 3.10+
+- **Django** 5.2.5
+- **Pillow** (upload de imagens)
+- **Bootstrap 5** (CDN)
+
+`requirements.txt` (mínimo):
 
 ```
 
@@ -37,67 +55,72 @@ tzdata==2025.2
 
 ````
 
+> Produção (opcional): `whitenoise`, `gunicorn` (ou `uvicorn`/`daphne`), `django-environ`, `psycopg2-binary`.
+
 ---
 
-## Como rodar o projeto localmente
+## 🚀 Como rodar localmente
 
-1. **Clone o repositório:**
+1) **Clone** e entre na pasta:
 ```bash
-git clone https://github.com/seu-usuario/loja-funk-pop.git
-cd loja-funk-pop
+git clone <seu-repositorio.git>
+cd found-funko
 ````
 
-2. **Crie e ative um ambiente virtual:**
+2. **Ambiente virtual**:
 
 ```bash
 python -m venv venv
-
-# Ativar:
 # Windows
 venv\Scripts\activate
 # macOS/Linux
 source venv/bin/activate
 ```
 
-3. **Instale as dependências:**
+3. **Instale** as dependências:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-4. **Aplique as migrações:**
+4. **Migrações**:
 
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-5. **Crie um superusuário (opcional):**
+5. **Usuário admin** (opcional, para cadastrar banners/produtos/parceiros):
 
 ```bash
 python manage.py createsuperuser
 ```
 
-6. **Execute o servidor:**
+6. **Executar**:
 
 ```bash
 python manage.py runserver
 ```
 
-7. **Acesse:**
-
-* Loja: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+* App: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 * Admin: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
 
 ---
 
-## Configuração de mídia (imagens)
+## 🖼️ Configuração de mídia/estáticos
 
-No `settings.py` (se ainda não tiver):
+No `settings.py`:
 
 ```python
+from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent.parent
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+STATIC_URL = '/static/'
+# se tiver a pasta "static" na raiz do projeto:
+STATICFILES_DIRS = [ BASE_DIR / 'static' ]
 ```
 
 No `urls.py` principal:
@@ -111,249 +134,112 @@ urlpatterns = [
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 ```
 
----
+**Favicon** (para evitar 404):
 
-## Funcionalidades
-
-* Cadastro e exibição de produtos com:
-
-  * Nome, descrição, preço
-  * Foto (upload via admin)
-  * Categoria (relacionamento)
-  * URL externa para compra (abre em nova aba)
-* Listagem por categorias
-* Tema escuro com CSS inline
-* Templates responsivos (Bootstrap via CDN)
-* Administração com Django Admin
-
----
-
-## URLs principais
-
-* `/` — listagem de produtos
-* `/produto/<id>/` — detalhe do produto
-* `/categoria/<id>/` — produtos filtrados por categoria
-* `/admin/` — painel administrativo
-
----
-
-## Modelos (resumo)
-
-* **Categoria**: `nome`, `descricao`
-* **Produto**: `nome`, `categoria(FK)`, `foto(ImageField)`, `descricao`, `preco`, `url`
-* **Cliente**: `user(OneToOne)`, `email`, `telefone`, `endereco`
-* **Pedido**: `cliente(FK)`, `data_pedido`, `total`
-* **ItemPedido**: `pedido(FK)`, `produto(FK)`, `quantidade`, `preco_unitario`, `subtotal` (atualiza `total` do pedido no `save`)
-
----
-
-## Exemplo de Produto (JSON)
-
-```json
-{
-  "nome": "Funko Pop - Spider-Man",
-  "preco": "119.90",
-  "categoria": "Marvel",
-  "foto": "upload...",
-  "descricao": "Edição colecionável do Homem-Aranha.",
-  "url": "https://exemplo.com/produto/spiderman"
-}
+```html
+<link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
 ```
 
 ---
 
-## Roadmap (ideias)
+## 🧭 Rotas principais (exemplo)
 
-* [ ] Carrinho de compras com `sessions`
-* [ ] Checkout (Stripe/PagSeguro)
-* [ ] Busca e filtros avançados
-* [ ] Paginação
-* [ ] Área do cliente e histórico de pedidos
+* `/` — Home (banner com fade, parceiros em faixa amarela, novidades 12 itens)
+* `/produto/<id>/` — Detalhe do produto (botão **Ver Produto** → `produto.url`)
+* `/categoria/<id>/` — Produtos filtrados por categoria
+* `/admin/` — Painel administrativo
 
----
-
-## Licença
-
-Este projeto está licenciado sob a [MIT License](LICENSE).
-EOF
-
-````
+> (Opcional) `/lancamentos/` — página de “ver mais” para as novidades; pode ser adicionada posteriormente.
 
 ---
 
-### 🪟 PowerShell (Windows)
+## 🧑‍💼 Fluxo de conteúdo (admin)
 
-```powershell
-@'
-# Loja Funk Pop – Django E-commerce
-
-Projeto de e-commerce simples para exibir produtos Funko Pop utilizando Django, com tema escuro, listagem por categorias e link externo para compra.
-
----
-
-## Tecnologias utilizadas
-
-- Python 3.10+
-- Django 5.2.5
-- Pillow 11.3.0
-- SQLite (banco padrão do Django)
-- Bootstrap 5 (via CDN)
-- HTML com CSS inline (sem depender de arquivo CSS externo)
+1. **Banners** → ative 2+ para ver o **carrossel com fade**.
+2. **Parceiros** → cadastre `nome`, `logo` e (se quiser) `site`. As logos aparecem padronizadas na faixa **#FFD700** com rolagem infinita.
+3. **Categorias** → crie as categorias (ex.: Marvel, DC, Animações…).
+4. **Produtos** → cadastre itens com `foto`, `preco`, `url` (o botão **Ver Produto** usará este link).
 
 ---
 
-## Dependências
+## 🖥️ UI da Home (o que entregamos)
 
-Arquivo `requirements.txt`:
+* **Banner**: ocupa 100% da largura, altura responsiva, **transição com fade**, autoplay, sem setas/bullets.
+* **Parceiros**: faixa **amarela #FFD700**, logos com **altura fixa**, **rolagem contínua** (marquee CSS).
+* **Novidades**: grid responsivo (4 colunas em telas médias+), máximo 12 itens, cada card com:
 
-````
-
-asgiref==3.9.1
-Django==5.2.5
-pillow==11.3.0
-sqlparse==0.5.3
-tzdata==2025.2
-
-````
+  * Imagem (ou placeholder),
+  * Nome e preço,
+  * **Ver Produto** (nova aba),
+  * **Detalhes** (página interna).
 
 ---
 
-## Como rodar o projeto localmente
+## 🧩 Estrutura de pastas (resumo)
 
-1. **Clone o repositório:**
-```bash
-git clone https://github.com/seu-usuario/loja-funk-pop.git
-cd loja-funk-pop
-````
-
-2. **Crie e ative um ambiente virtual:**
-
-```bash
-python -m venv venv
-
-# Ativar:
-# Windows
-venv\Scripts\activate
-# macOS/Linux
-source venv/bin/activate
 ```
-
-3. **Instale as dependências:**
-
-```bash
-pip install -r requirements.txt
-```
-
-4. **Aplique as migrações:**
-
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-5. **Crie um superusuário (opcional):**
-
-```bash
-python manage.py createsuperuser
-```
-
-6. **Execute o servidor:**
-
-```bash
-python manage.py runserver
-```
-
-7. **Acesse:**
-
-* Loja: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-* Admin: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
-
----
-
-## Configuração de mídia (imagens)
-
-No `settings.py` (se ainda não tiver):
-
-```python
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-```
-
-No `urls.py` principal:
-
-```python
-from django.conf import settings
-from django.conf.urls.static import static
-
-urlpatterns = [
-    # ... suas rotas
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+found-funko/
+├─ loja/
+│  ├─ models.py        # Categoria, Produto, Banner, Parceiros (+ecommerce opcional)
+│  ├─ views.py         # home, produto_detalhe, categoria, etc.
+│  ├─ urls.py
+│  ├─ admin.py         # thumbs e filtros
+│  └─ templates/loja/
+│     ├─ base.html
+│     ├─ home.html
+│     ├─ produto_detalhe.html
+│     └─ categoria.html
+├─ static/
+│  └─ loja/
+│     └─ img/          # logo, favicon, etc.
+└─ media/
+   ├─ produtos/
+   ├─ banners/
+   └─ parceiros/
 ```
 
 ---
 
-## Funcionalidades
+## 🧪 Dicas & Troubleshooting
 
-* Cadastro e exibição de produtos com:
+* **Carrossel não troca?**
+  Garanta que o **Bootstrap JS bundle** está carregado no `base.html`:
 
-  * Nome, descrição, preço
-  * Foto (upload via admin)
-  * Categoria (relacionamento)
-  * URL externa para compra (abre em nova aba)
-* Listagem por categorias
-* Tema escuro com CSS inline
-* Templates responsivos (Bootstrap via CDN)
-* Administração com Django Admin
+  ```html
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+  ```
 
----
+  E que há **2+ banners ativos**.
 
-## URLs principais
+* **Imagens não aparecem?**
+  Verifique `MEDIA_URL`/`MEDIA_ROOT` e o mapeamento em `urls.py` (ver seção de mídia acima).
 
-* `/` — listagem de produtos
-* `/produto/<id>/` — detalhe do produto
-* `/categoria/<id>/` — produtos filtrados por categoria
-* `/admin/` — painel administrativo
+* **URL sem http/https**
+  Prefira salvar `produto.url` com protocolo (`https://...`) para evitar bloqueios do navegador.
 
 ---
 
-## Modelos (resumo)
+## 📈 Roadmap (ideias futuras)
 
-* **Categoria**: `nome`, `descricao`
-* **Produto**: `nome`, `categoria(FK)`, `foto(ImageField)`, `descricao`, `preco`, `url`
-* **Cliente**: `user(OneToOne)`, `email`, `telefone`, `endereco`
-* **Pedido**: `cliente(FK)`, `data_pedido`, `total`
-* **ItemPedido**: `pedido(FK)`, `produto(FK)`, `quantidade`, `preco_unitario`, `subtotal` (atualiza `total` do pedido no `save`)
-
----
-
-## Exemplo de Produto (JSON)
-
-```json
-{
-  "nome": "Funko Pop - Spider-Man",
-  "preco": "119.90",
-  "categoria": "Marvel",
-  "foto": "upload...",
-  "descricao": "Edição colecionável do Homem-Aranha.",
-  "url": "https://exemplo.com/produto/spiderman"
-}
-```
+* Busca por nome/categoria, paginação de lançamentos.
+* Posição/ordem de banners e parceiros.
+* Score de destaque para novidades (preço, recência).
+* Painel de curadoria com métricas de clique.
 
 ---
 
-## Roadmap (ideias)
+## 👥 Autoria
 
-* [ ] Carrinho de compras com `sessions`
-* [ ] Checkout (Stripe/PagSeguro)
-* [ ] Busca e filtros avançados
-* [ ] Paginação
-* [ ] Área do cliente e histórico de pedidos
+* **Andressa K. Barros**
+* **Leonardo Giovanella**
+* **Rafael Simon**
+* **Wesley Reinert**
 
 ---
 
-## Licença
+## 📄 Licença
 
-Este projeto está licenciado sob a [MIT License](LICENSE).
-'@ | Set-Content -Path README.md -Encoding UTF8
-
+Projeto acadêmico/demonstrativo.
 
