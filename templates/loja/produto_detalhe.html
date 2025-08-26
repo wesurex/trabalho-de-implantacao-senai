@@ -1,0 +1,42 @@
+{% extends 'loja/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Imagem -->
+        <div class="col-md-6">
+            <div style="border: 1px solid #333; border-radius: 8px; padding: 16px; background-color: #1a1a1a; box-shadow: 0 0 10px rgba(0,0,0,0.5);">
+                {% if produto.foto %}
+                    <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" class="img-fluid rounded w-100" style="object-fit: cover; max-height: 500px; border-radius: 8px;">
+                {% else %}
+                    <img src="https://via.placeholder.com/500x500.png?text=Sem+Imagem" class="img-fluid rounded w-100" style="border-radius: 8px;">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Informações -->
+        <div class="col-md-6">
+            <h1 style="font-weight: bold; color: #FFD700;">{{ produto.nome }}</h1>
+            <p style="color: #aaa;">Categoria: {{ produto.categoria.nome }}</p>
+            <hr style="border-color: #444;">
+            <h3 style="color: #28a745; font-weight: bold; margin-bottom: 24px;">R$ {{ produto.preco }}</h3>
+
+            <p style="font-size: 18px;">{{ produto.descricao }}</p>
+
+            {% if produto.url %}
+                <a href="{{ produto.url }}" target="_blank" rel="noopener" style="display: inline-block; width: 100%; background-color: #FFD700; color: #000; padding: 14px 0; font-size: 18px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 5px; margin-top: 10px;">
+                    🔗 Ver Produto na Loja
+                </a>
+            {% else %}
+                <span style="background-color: #555; color: #fff; padding: 8px 12px; border-radius: 4px;">Sem link para compra</span>
+            {% endif %}
+
+            <div style="margin-top: 24px;">
+                <a href="{% url 'home' %}" style="color: #fff; text-decoration: none; border: 1px solid #fff; padding: 10px 16px; border-radius: 4px; display: inline-block;">
+                    ← Voltar para a loja
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

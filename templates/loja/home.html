@@ -1,0 +1,40 @@
+{% extends 'loja/base.html' %}
+
+{% block content %}
+<h1 style="margin-bottom: 1.5rem; color: #FFD700;">Coleção Funk Pop</h1>
+
+<div style="margin-bottom: 1rem;">
+    <strong style="color: #FFD700;">Categorias:</strong>
+    {% for categoria in categorias %}
+        <a href="{% url 'produtos_por_categoria' categoria.id %}" style="background-color: #FFD700; color: #000; text-decoration: none; padding: 6px 12px; border-radius: 12px; font-weight: 500; margin-right: 6px; display: inline-block;">
+            {{ categoria.nome }}
+        </a>
+    {% endfor %}
+</div>
+
+<div class="row">
+    {% for produto in produtos %}
+        {% if produto.id %}
+        <div class="col-md-4">
+            <div style="background-color: #1a1a1a; border: 1px solid #333; border-radius: 8px; margin-bottom: 1.5rem; box-shadow: 0 0 10px rgba(0,0,0,0.4); overflow: hidden;">
+                {% if produto.foto %}
+                    <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" style="width: 100%; height: 300px; object-fit: cover;">
+                {% else %}
+                    <img src="https://via.placeholder.com/300x300.png?text=Sem+Imagem" style="width: 100%;">
+                {% endif %}
+                <div style="padding: 1rem;">
+                    <h5 style="color: #fff; font-weight: bold;">{{ produto.nome }}</h5>
+                    <p style="color: #ccc;">{{ produto.descricao|truncatechars:100 }}</p>
+                    <p style="color: #28a745; font-weight: bold;">R$ {{ produto.preco }}</p>
+                    <a href="{% url 'produto_detalhe' produto.id %}" style="display: block; text-align: center; padding: 8px 0; background-color: transparent; color: #FFD700; border: 1px solid #FFD700; border-radius: 4px; text-decoration: none; font-weight: 500;">
+                        🔍 Detalhes
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% empty %}
+        <p style="color: #fff;">Sem produtos cadastrados.</p>
+    {% endfor %}
+</div>
+{% endblock %}

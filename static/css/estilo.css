@@ -1,0 +1,40 @@
+/* static/css/estilo.css */
+body {
+    background-color: #000;
+    color: #fff;
+}
+
+.navbar {
+    background-color: #111;
+}
+
+.navbar .navbar-brand {
+    color: #FFD700 !important; /* amarelo ouro */
+}
+
+.navbar .nav-link {
+    color: #FFD700 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #FFD700;
+}
+
+.card {
+    background-color: #1a1a1a;
+    border: 1px solid #333;
+}
+
+.card-title, .card-text {
+    color: #fff;
+}
+
+a.btn,
+button.btn {
+    color: #fff;
+}
+
+a.btn:hover,
+button.btn:hover {
+    opacity: 0.9;
+}

@@ -1,0 +1,30 @@
+{% extends 'loja/base.html' %}
+
+{% block content %}
+<h2 class="mb-4">Categoria: {{ categoria.nome }}</h2>
+
+<div class="row">
+    {% for produto in produtos %}
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm" style="background-color: #1a1a1a; border: 1px solid #333;">
+            {% if produto.foto %}
+                <img src="{{ produto.foto.url }}" class="card-img-top" alt="{{ produto.nome }}" style="height: 300px; object-fit: cover;">
+            {% else %}
+                <img src="https://via.placeholder.com/300x300.png?text=Sem+Imagem" class="card-img-top">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title" style="color: #fff;">{{ produto.nome }}</h5>
+                <p class="card-text" style="color: #ccc;">{{ produto.descricao|truncatechars:100 }}</p>
+                <p class="card-text fw-bold" style="color: #28a745;">R$ {{ produto.preco }}</p>
+
+                <a href="{% url 'produto_detalhe' produto.id %}" class="btn btn-outline-warning btn-sm w-100 mb-2">
+                    <i class="bi bi-search"></i> Detalhes
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+        <p>Sem produtos nesta categoria.</p>
+    {% endfor %}
+</div>
+{% endblock %}
